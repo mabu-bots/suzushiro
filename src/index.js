@@ -71,7 +71,7 @@ return new EmbedBuilder()
 .setTitle(`🔮 ${user.username} さんの運勢`)
 .setAuthor({ name: fortune.result})
 .setColor(fortune.color)
-.setDescription(fortune.description)
+.setDescription(`**【運勢】**\n${fortune.description}`)
 .addFields(fortune.fields)
 .setTimestamp();
 }

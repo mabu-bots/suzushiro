@@ -4,7 +4,7 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| バージョン | 1.0.0 |
+| バージョン | 2.0.0 |
 | 実装 | TypeScript（Node.js 22+, discord.js 14, better-sqlite3） |
 | データ | SQLite `games.db`（WAL、スキーマ版数 3） |
 

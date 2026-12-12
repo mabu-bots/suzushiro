@@ -1,0 +1,35 @@
+{
+  "dependencies": {
+    "better-sqlite3": "^12.11.1",
+    "discord.js": "^14.28.1"
+  },
+  "description": "Discord bot with omikuji, daily content and point-based mini games (ranking and history).",
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^22.18.0",
+    "prettier": "^3.10.2",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "main": "dist/src/index.js",
+  "name": "suzushiro",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "npm run typecheck && npm run check:boundaries && npm run check:public && npm test",
+    "check:boundaries": "node scripts/check-boundaries.mjs",
+    "check:public": "node scripts/check-public.mjs",
+    "db:backup": "DB_BACKUP_ON_START=true node --env-file-if-exists=.env dist/src/platform/database-cli.js",
+    "db:check": "node --env-file-if-exists=.env dist/src/platform/database-cli.js",
+    "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\" \"scripts/*.mjs\" \"package.json\" \"tsconfig.json\" \"deploy/*.cjs\" \".github/workflows/*.yml\" \".github/dependabot.yml\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"tests/**/*.ts\" \"scripts/*.mjs\" \"package.json\" \"tsconfig.json\" \"deploy/*.cjs\" \".github/workflows/*.yml\" \".github/dependabot.yml\"",
+    "start": "node --env-file-if-exists=.env dist/src/index.js",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

@@ -1,0 +1,21 @@
+[Unit]
+Description=suzushiro Discord bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/suzushiro
+EnvironmentFile=/opt/suzushiro/.env
+ExecStart=/usr/bin/node dist/src/index.js
+Restart=on-failure
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=10
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/suzushiro/data
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

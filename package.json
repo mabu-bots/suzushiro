@@ -6,7 +6,7 @@
   "description": "Discord bot with omikuji, daily content and point-based mini games (ranking and history).",
   "devDependencies": {
     "@types/better-sqlite3": "^9.6.0",
-    "@types/node": "^22.18.0",
+    "@types/node": "^26.6.11",
     "prettier": "^3.10.2",
     "typescript": "^5.9.3"
   },

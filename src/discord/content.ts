@@ -9,9 +9,7 @@ export const contentCommandBuilders = [
   new SlashCommandBuilder().setName("today").setDescription("今日の○○を占います"),
 ];
 
-// ------------------------------------------------------------
-// Exact-match text commands (require the Message Content intent).
-// ------------------------------------------------------------
+// 🎨 Exact-match text commands (require the Message Content intent).
 export const PREFIX_COMMANDS = new Map<string, string>([
   ["!omikuji", "omikuji"],
   ["おみくじ", "omikuji"],

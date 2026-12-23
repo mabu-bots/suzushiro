@@ -126,10 +126,8 @@ function createExtendedPayload(state: ExtendedState): {
   return { embeds: [embed], components: [row] };
 }
 
-// ------------------------------------------------------------
-// Extended-game sessions keyed by message ID. A session expires after
+// 📌 Extended-game sessions keyed by message ID. A session expires after
 // 120 seconds; only the player who started it may operate its buttons.
-// ------------------------------------------------------------
 export class ExtendedGameSessions {
   private sessions = new Map<string, ExtendedState>();
 
@@ -150,9 +148,7 @@ export class ExtendedGameSessions {
     return true;
   }
 
-  // ------------------------------------------------------------
-  // Returns true when the button belonged to an extended session.
-  // ------------------------------------------------------------
+  // 📌 Returns true when the button belonged to an extended session.
   async handleButton(interaction: ButtonInteraction): Promise<boolean> {
     const state = this.sessions.get(interaction.message.id);
     if (!state || !interaction.customId.startsWith("gameplus:")) return false;

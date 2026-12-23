@@ -16,17 +16,13 @@ import { rouletteColor, spinRoulette } from "../src/domain/games/roulette.js";
 import { playRps, rpsName } from "../src/domain/games/rps.js";
 import { SLOT_SYMBOLS, playSlots } from "../src/domain/games/slots.js";
 
-// --------------------------------------------------
-// RNG returning the given values in order (cycling).
-// --------------------------------------------------
+// 📌 RNG returning the given values in order (cycling).
 function sequence(values: number[]): () => number {
   let i = 0;
   return () => values[i++ % values.length]!;
 }
 
-// --------------------------------------------------------
-// RNG value that makes Math.floor(rng() * n) + 1 === face.
-// --------------------------------------------------------
+// 📌 RNG value that makes Math.floor(rng() * n) + 1 === face.
 function face(faceValue: number, sides: number): number {
   return (faceValue - 1) / sides + 0.001;
 }
@@ -67,9 +63,7 @@ test("coin: below 0.5 is heads, otherwise tails", () => {
 
 test("rps: full outcome matrix and display names", () => {
   const botAt = (index: number) => () => index / 3 + 0.001;
-  // -----------------------------------------
-  // bot order: rock(0), paper(1), scissors(2)
-  // -----------------------------------------
+  // 🤖 bot order: rock(0), paper(1), scissors(2)
   assert.equal(playRps("rock", botAt(2)).result, "win");
   assert.equal(playRps("rock", botAt(1)).result, "lose");
   assert.equal(playRps("rock", botAt(0)).result, "draw");
@@ -144,9 +138,7 @@ test("blackjack start/hit/dealerPlay/result with a fixed shoe", () => {
   assert.deepEqual(dealerState.dealer, [5, 6, 10]);
   assert.equal(dealerState.dealerTotal, 21);
 
-  // --------------------------------------------------
-  // Player bust loses immediately without dealer play.
-  // --------------------------------------------------
+  // 📌 Player bust loses immediately without dealer play.
   const bust = {
     player: [10, 10, 5],
     dealer: [5, 6],

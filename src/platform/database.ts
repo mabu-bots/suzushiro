@@ -1,13 +1,11 @@
-// ------------------------------------------------------------
-// SQLite migration and startup backup for games.db.
+// 🗄️ SQLite migration and startup backup for games.db.
 //
-// The on-disk format is unchanged from the previous implementation, so
+// 💡 The on-disk format is unchanged from the previous implementation, so
 // an existing production database opens unconverted: tables `users` and
 // `game_logs` (plus `schema_meta`, schema version 3), WAL mode, and the
 // same additive migration (backup -> integrity check -> add missing
 // tables/columns in one transaction with row-count verification ->
 // prune backup generations -> integrity check again).
-// ------------------------------------------------------------
 
 import Database from "better-sqlite3";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
@@ -112,11 +110,9 @@ function addMissingColumns(
         `既存テーブル ${table} に必須キー列 ${name} がありません。自動変換できないため停止しました。`,
       );
     }
-    // ------------------------------------------------------------
-    // SQLite rejects ADD COLUMN with a non-constant default such as
+    // 🗄️ SQLite rejects ADD COLUMN with a non-constant default such as
     // (unixepoch()); use 0 for the added column. Fresh tables keep the
     // original definition above.
-    // ------------------------------------------------------------
     const alterType = type.replace(/DEFAULT \(unixepoch\(\)\)/i, "DEFAULT 0");
     db.exec(
       `ALTER TABLE ${quoteIdentifier(table)} ADD COLUMN ${quoteIdentifier(name)} ${alterType}`,
@@ -142,9 +138,7 @@ function migrateGames(
   return changes;
 }
 
-// ------------------------------------------------------------
-// Back up the database file (WAL checkpoint first; sidecars on failure).
-// ------------------------------------------------------------
+// 📌 Back up the database file (WAL checkpoint first; sidecars on failure).
 export function backupDatabaseFile(
   filePath: string,
   backupDir: string,
@@ -285,9 +279,7 @@ export function migrateDatabase(options: DatabaseOptions): MigrationReport {
     try {
       db.exec("ROLLBACK");
     } catch {
-      // --------------------------------------------------
-      // Prefer the original error over a rollback failure.
-      // --------------------------------------------------
+      // 📌 Prefer the original error over a rollback failure.
     }
     throw error;
   } finally {

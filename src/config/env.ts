@@ -1,8 +1,6 @@
-// ------------------------------------------------------------
-// Environment parsing and validation. Old variable names keep working:
+// 📌 Environment parsing and validation. Old variable names keep working:
 // SUZUSHIRO_DATA_DIR / MABUSABA_DATA_DIR, DB_BACKUP_ON_START,
 // DB_BACKUP_RETENTION, DEFAULT_COMMAND_CHANNELS, COMMAND_CHANNELS_<NAME>.
-// ------------------------------------------------------------
 
 import { resolve } from "node:path";
 
@@ -14,14 +12,10 @@ export interface SuzushiroConfig {
   backupOnStart: boolean;
   backupRetention: number;
   displayName: string;
-  // ------------------------------------------------------------
-  // Privileged Message Content intent; required for prefix commands.
-  // ------------------------------------------------------------
+  // 🎨 Privileged Message Content intent; required for prefix commands.
   enableMessageContentIntent: boolean;
   logLevel: LogLevel;
-  // ----------------------------------------------
-  // Raw env subset consumed by the channel policy.
-  // ----------------------------------------------
+  // 📌 Raw env subset consumed by the channel policy.
   channelPolicyEnv: Record<string, string | undefined>;
   warnings: string[];
 }

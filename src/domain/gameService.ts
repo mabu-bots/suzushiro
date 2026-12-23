@@ -1,10 +1,8 @@
 import type { GameStore, UserRow } from "../platform/gameStore.js";
 import { getGamePoints } from "./points.js";
 
-// ------------------------------------------------------------
-// Finish an extended game: look up the point delta and record the
+// 📌 Finish an extended game: look up the point delta and record the
 // result. Throws (via the store) when the balance would go negative.
-// ------------------------------------------------------------
 export function finishGame(
   store: GameStore,
   input: {

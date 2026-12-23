@@ -1,8 +1,6 @@
-// ------------------------------------------------------------
-// Composition root: parse config, migrate the database, wire the
+// ⚙️ Composition root: parse config, migrate the database, wire the
 // Discord client, and own process-level error/shutdown handling.
 // With no token the process exits before any network activity.
-// ------------------------------------------------------------
 
 import { ConfigError, parseConfig } from "./config/env.js";
 import { createClient } from "./discord/app.js";

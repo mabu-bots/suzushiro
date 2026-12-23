@@ -259,10 +259,8 @@ test("migration creates a fresh database with schema version 3", (t) => {
 
 test("migration opens an existing database unconverted and adds missing columns", (t) => {
   const dir = makeDir(t);
-  // ------------------------------------------------------------
-  // Simulate a pre-existing production-style database with a subset of
+  // 📌 Simulate a pre-existing production-style database with a subset of
   // columns and real rows.
-  // ------------------------------------------------------------
   const legacy = new Database(join(dir, "games.db"));
   legacy.exec(`
     CREATE TABLE users (user_id TEXT PRIMARY KEY, username TEXT NOT NULL DEFAULT '', points INTEGER NOT NULL DEFAULT 100);
@@ -287,9 +285,7 @@ test("migration opens an existing database unconverted and adds missing columns"
 test("startup backup generations are pruned to the retention count", (t) => {
   const dir = makeDir(t);
   migrateDatabase({ dataDir: dir, backupOnStart: false });
-  // -----------------------------------------------
-  // Pre-existing generations from earlier startups.
-  // -----------------------------------------------
+  // 📌 Pre-existing generations from earlier startups.
   for (const name of ["20260101T000000Z", "20260102T000000Z", "20260103T000000Z"]) {
     mkdirSync(join(dir, "backups", name), { recursive: true });
   }

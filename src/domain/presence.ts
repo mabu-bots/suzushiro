@@ -1,11 +1,9 @@
-// ------------------------------------------------------------
-// Presence cycle text: Playing status alternating every minute between
+// 📌 Presence cycle text: Playing status alternating every minute between
 // uptime ("<name> | 起動して 1時間26分") and the current JST clock
 // ("<name> | 現在時刻 19:24 JST"). The phase is the parity of the Unix
 // minute, so every bot using this scheme switches at the same moment.
 // Values are computed for the next minute boundary and sent
 // PRESENCE_SEND_LEAD_MS early to cancel out presence propagation delay.
-// ------------------------------------------------------------
 
 export const PRESENCE_SEND_LEAD_MS = 200;
 

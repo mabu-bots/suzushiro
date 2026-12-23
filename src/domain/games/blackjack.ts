@@ -1,9 +1,7 @@
 import type { Rng } from "../rng.js";
 
-// ------------------------------------------------------------
-// Hands are arrays of card values; 11 counts as an ace and is re-counted
+// 📌 Hands are arrays of card values; 11 counts as an ace and is re-counted
 // as 1 when the total would bust.
-// ------------------------------------------------------------
 
 export interface BlackjackState {
   player: number[];
@@ -43,9 +41,7 @@ export function hitBlackjack(state: BlackjackState, rng: Rng = Math.random): Bla
   return state;
 }
 
-// ----------------------------------------
-// Dealer draws until reaching at least 17.
-// ----------------------------------------
+// 📌 Dealer draws until reaching at least 17.
 export function dealerPlay(state: BlackjackState, rng: Rng = Math.random): BlackjackState {
   while (handTotal(state.dealer) < 17) state.dealer.push(drawCard(rng));
   state.dealerTotal = handTotal(state.dealer);

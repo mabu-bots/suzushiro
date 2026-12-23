@@ -18,10 +18,8 @@ export const MESSAGES: RandomMessage[] = [
   { type: "🌱 成長", text: "昨日の自分より1ミリだけ前へ進もう。" },
 ];
 
-// =================================
-// 2. 激レアメッセージ
+// 📨 2. 激レアメッセージ
 // 👑 5%の確率でこちらから選ばれる。
-// =================================
 export const RARE_MESSAGES: string[] = [
   "今日は何をやってもうまくいく……かもしれない！",
   "すごく良いことが起こる予感！",
@@ -30,9 +28,7 @@ export const RARE_MESSAGES: string[] = [
   "何か新しいことを始めるなら今日！",
 ];
 
-// ------------------------------------
-// 5% of draws come from the rare list.
-// ------------------------------------
+// 📌 5% of draws come from the rare list.
 export function getRandomMessage(rng: Rng = Math.random): RandomMessage {
   if (rng() < 0.05) {
     const text = RARE_MESSAGES[Math.floor(rng() * RARE_MESSAGES.length)]!;

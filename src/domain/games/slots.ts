@@ -4,9 +4,7 @@ export const SLOT_SYMBOLS = ["🍒", "🍋", "🍊", "🍇", "🔔", "⭐", "7�
 
 export interface SlotsResult {
   result: [string, string, string];
-  // ------------------------------------------------------------
-  // Display hint; the awarded amount comes from the point table.
-  // ------------------------------------------------------------
+  // 📌 Display hint; the awarded amount comes from the point table.
   points: number;
   outcome: "jackpot" | "win" | "lose";
 }
@@ -16,9 +14,7 @@ export function spinSlots(rng: Rng = Math.random): [string, string, string] {
   return [reel(), reel(), reel()];
 }
 
-// --------------------------------------------------
-// Three of a kind is the jackpot, any pair is a win.
-// --------------------------------------------------
+// 📌 Three of a kind is the jackpot, any pair is a win.
 export function playSlots(rng: Rng = Math.random): SlotsResult {
   const result = spinSlots(rng);
   let points = 0;

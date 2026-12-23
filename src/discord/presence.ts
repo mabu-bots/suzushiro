@@ -2,11 +2,9 @@ import { ActivityType, type Client } from "discord.js";
 import { nextPresenceSend, presenceCycleText } from "../domain/presence.js";
 import type { Logger } from "../platform/logger.js";
 
-// ------------------------------------------------------------
-// Start the one-minute presence cycle. The uptime origin is fixed at
+// 📌 Start the one-minute presence cycle. The uptime origin is fixed at
 // the first start; calling again re-applies the current value without
 // starting a second timer. Returns a stop function.
-// ------------------------------------------------------------
 export function startPresenceCycle(client: Client, logger: Logger): () => void {
   let startedAtMs: number | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
@@ -31,9 +29,7 @@ export function startPresenceCycle(client: Client, logger: Logger): () => void {
     const { sendAt, boundary } = nextPresenceSend(Date.now());
     timer = setTimeout(
       () => {
-        // ----------------------------------------------------
-        // Use the value for the boundary, sent slightly early.
-        // ----------------------------------------------------
+        // 📌 Use the value for the boundary, sent slightly early.
         applyPresence(new Date(boundary));
         tick();
       },

@@ -1,10 +1,8 @@
-// ------------------------------------------------------------
-// One-line command execution log:
+// 📌 One-line command execution log:
 // [exec] <ISO> cmd=<name> route=<slash|prefix> guild=<id> channel=<id>
 // user=<id> result=<ok|error> [error="<first line, <=120 chars>"]
 // Only command names, IDs and the outcome are recorded; user input text
 // is never included.
-// ------------------------------------------------------------
 
 export interface ExecLogEntry {
   cmd: string;

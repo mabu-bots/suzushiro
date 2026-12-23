@@ -202,9 +202,7 @@ export const FORTUNES: Fortune[] = [
   },
 ];
 
-// ------------------------------------------------------------
-// Draw one fortune at random (uniform over the seven results).
-// ------------------------------------------------------------
+// 📌 Draw one fortune at random (uniform over the seven results).
 export function drawOmikuji(rng: Rng = Math.random): Fortune {
   return FORTUNES[Math.floor(rng() * FORTUNES.length)]!;
 }

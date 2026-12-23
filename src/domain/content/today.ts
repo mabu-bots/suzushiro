@@ -27,10 +27,8 @@ export const TODAY_CONTENTS: TodayContent[] = [
   { type: "🎮 今日の遊び", text: "今日は思いっきり好きなことを楽しもう！" },
 ];
 
-// =================================
-// 2. 超レアコンテンツ
+// 📌 2. 超レアコンテンツ
 // 👑 5%の確率でこちらから選ばれる。
-// =================================
 export const RARE_CONTENTS: TodayContent[] = [
   {
     type: "👑 今日の超レア",
@@ -43,9 +41,7 @@ export const RARE_CONTENTS: TodayContent[] = [
   { type: "💎 今日の超レア", text: "このメッセージを見たあなたは超ラッキー！" },
 ];
 
-// ------------------------------------
-// 5% of draws come from the rare list.
-// ------------------------------------
+// 📌 5% of draws come from the rare list.
 export function getTodayContent(rng: Rng = Math.random): TodayContent {
   if (rng() < 0.05) {
     return RARE_CONTENTS[Math.floor(rng() * RARE_CONTENTS.length)]!;

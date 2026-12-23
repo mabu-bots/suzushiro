@@ -1,11 +1,9 @@
-// ------------------------------------------------------------
-// Per-command channel allowlists, configured through environment
+// ⚙️ Per-command channel allowlists, configured through environment
 // variables: COMMAND_CHANNELS_<NAME> (command name upper-cased, every
 // non-alphanumeric character replaced with "_", e.g. game-logs ->
 // COMMAND_CHANNELS_GAME_LOGS) with DEFAULT_COMMAND_CHANNELS as the
 // fallback. Unset/empty means "allowed everywhere". Thread executions
 // are allowed when the parent channel is allowed.
-// ------------------------------------------------------------
 
 export type ChannelPolicyEnv = Record<string, string | undefined>;
 

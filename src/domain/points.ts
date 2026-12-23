@@ -1,7 +1,5 @@
-// ------------------------------------------------------------
-// Point table per game/result. A combination that is not listed here is
+// 📌 Point table per game/result. A combination that is not listed here is
 // an error, which surfaces caller typos instead of silently awarding 0.
-// ------------------------------------------------------------
 
 export type GameName =
   "blackjack" | "roulette" | "quiz" | "numberguess" | "dice" | "coin" | "rps" | "highlow" | "slots";

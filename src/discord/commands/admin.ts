@@ -7,11 +7,9 @@ import {
 } from "discord.js";
 import type { GameStore } from "../../platform/gameStore.js";
 
-// ------------------------------------------------------------
-// Admin commands require Manage Guild both in the command definition
+// 🤖 Admin commands require Manage Guild both in the command definition
 // (default member permissions) and again at runtime, because the
 // definition default can be overridden by guild integration settings.
-// ------------------------------------------------------------
 
 function hasManageGuild(interaction: ChatInputCommandInteraction): boolean {
   return interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild) ?? false;
@@ -115,10 +113,8 @@ export const gameLogsCommand = new SlashCommandBuilder()
   );
 
 function logGameName(game: string): string {
-  // ------------------------------------------------------------
-  // Basic games plus system only; extended games show their internal
+  // 📌 Basic games plus system only; extended games show their internal
   // name (preserved from the previous implementation).
-  // ------------------------------------------------------------
   const names: Record<string, string> = {
     dice: "🎲 サイコロ",
     coin: "🪙 コイントス",

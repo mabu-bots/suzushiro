@@ -1,7 +1,5 @@
-// ------------------------------------------------------------
-// Standalone DB migration / backup check (npm run db:check / db:backup).
+// 🗄️ Standalone DB migration / backup check (npm run db:check / db:backup).
 // Does not need a Discord token and never connects to Discord.
-// ------------------------------------------------------------
 
 import { ConfigError, parseConfig } from "../config/env.js";
 import { migrateDatabase, printMigrationReport } from "./database.js";

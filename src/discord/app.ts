@@ -74,9 +74,7 @@ export function createClient(deps: AppDeps): {
   const { config, store, logger } = deps;
   const intents = [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages];
   if (config.enableMessageContentIntent) {
-    // -----------------------------------------------------------
-    // Privileged intent, opt-in: only needed for prefix commands.
-    // -----------------------------------------------------------
+    // 📌 Privileged intent, opt-in: only needed for prefix commands.
     intents.push(GatewayIntentBits.MessageContent);
   }
   const client = new Client({ intents });
@@ -187,9 +185,7 @@ export function createClient(deps: AppDeps): {
     }
 
     if (interaction.isButton()) {
-      // --------------------------------------------------
-      // Button operations follow the /game channel policy.
-      // --------------------------------------------------
+      // 📌 Button operations follow the /game channel policy.
       if (
         !isCommandAllowedInChannel(
           "game",
@@ -225,9 +221,7 @@ export function createClient(deps: AppDeps): {
       channel: message.channelId,
       user: message.author.id,
     };
-    // ------------------------------------------------------------
-    // Text commands outside allowed channels are ignored silently.
-    // ------------------------------------------------------------
+    // 📌 Text commands outside allowed channels are ignored silently.
     if (
       !isCommandAllowedInChannel(
         commandName,

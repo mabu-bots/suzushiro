@@ -14,10 +14,8 @@ import {
 } from "../src/domain/presence.js";
 import { formatExecLog } from "../src/platform/execLog.js";
 
-// ------------------------------------------------------------
-// Ported from the previous integration verification script
+// 📌 Ported from the previous integration verification script
 // (scripts/verify-game-integration.js), with obviously fake channel IDs.
-// ------------------------------------------------------------
 const policyEnv = {
   DEFAULT_COMMAND_CHANNELS: "111111111111111111, 222222222222222222",
   COMMAND_CHANNELS_GAME: "333333333333333333",
@@ -50,10 +48,8 @@ test("channel policy: allow/deny including thread parents", () => {
   assert.equal(isCommandAllowedInChannel("game", "111111111111111111", null, policyEnv), false);
   assert.equal(isCommandAllowedInChannel("ranking", "222222222222222222", null, policyEnv), true);
   assert.equal(isCommandAllowedInChannel("profile", "333333333333333333", null, {}), true);
-  // ------------------------------------------------------------
-  // Thread execution: the thread ID itself is not listed, but its
+  // 📌 Thread execution: the thread ID itself is not listed, but its
   // parent channel is.
-  // ------------------------------------------------------------
   assert.equal(
     isCommandAllowedInChannel("game", "999999999999999999", "333333333333333333", policyEnv),
     true,

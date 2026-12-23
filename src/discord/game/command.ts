@@ -92,10 +92,8 @@ export async function handleGameCommand(
   });
   const message = await interaction.fetchReply();
 
-  // ------------------------------------------------------------
-  // Buttons are accepted for 120 seconds; gameplus: buttons belong to
+  // 📌 Buttons are accepted for 120 seconds; gameplus: buttons belong to
   // the extended-game handler and are excluded here.
-  // ------------------------------------------------------------
   const collector = message.createMessageComponentCollector({
     componentType: ComponentType.Button,
     time: 120000,
@@ -168,9 +166,7 @@ export async function handleGameCommand(
       }
 
       if (button.customId === "game_coin") {
-        // --------------------------------------------------------
-        // Display-only game: recorded as a draw so no points move.
-        // --------------------------------------------------------
+        // 📌 Display-only game: recorded as a draw so no points move.
         const result = playCoin();
         const points = getGamePoints("coin", "draw");
         const data = store.recordGame({

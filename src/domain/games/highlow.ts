@@ -12,9 +12,7 @@ function drawCard(rng: Rng): number {
   return Math.floor(rng() * 13) + 1;
 }
 
-// -----------------------------------------------
-// Equal cards are a draw regardless of the guess.
-// -----------------------------------------------
+// 📌 Equal cards are a draw regardless of the guess.
 export function playHighLow(choice: HighLowChoice, rng: Rng = Math.random): HighLowResult {
   const first = drawCard(rng);
   const second = drawCard(rng);

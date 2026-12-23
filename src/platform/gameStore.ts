@@ -1,9 +1,7 @@
-// ------------------------------------------------------------
-// Game data store (SQLite, games.db). Schema and SQL are unchanged from
+// 🗄️ Game data store (SQLite, games.db). Schema and SQL are unchanged from
 // the previous implementation so existing data opens unconverted.
 // Point updates and their log rows always commit in one transaction,
 // and a result that would take the balance below zero is rejected.
-// ------------------------------------------------------------
 
 import Database from "better-sqlite3";
 import { mkdirSync } from "node:fs";
@@ -82,10 +80,8 @@ export class GameStore {
     this.db.pragma("journal_mode = WAL");
     this.db.pragma("foreign_keys = ON");
     this.db.pragma("busy_timeout = 5000");
-    // ------------------------------------------------------------
-    // Startup migration normally runs first; keep the same CREATE TABLE
+    // 📌 Startup migration normally runs first; keep the same CREATE TABLE
     // IF NOT EXISTS definitions so the store also works standalone.
-    // ------------------------------------------------------------
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS users (
         user_id TEXT PRIMARY KEY,

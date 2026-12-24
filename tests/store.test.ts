@@ -10,21 +10,32 @@ import { GameStore } from "../src/platform/gameStore.js";
 
 function makeDir(t: { after: (fn: () => void) => void }): string {
   const dir = mkdtempSync(join(tmpdir(), "suzushiro-store-test-"));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  // 💡 Windows では開いたままの DB ファイルを消せないため、後始末の
+  // 順序に頼らず再試行付きで消す（閉じる側は makeStore が先に行う）
+  t.after(() => rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
   return dir;
 }
 
+// 📌 ストアと一時ディレクトリを、閉じてから消す順序で後始末する
+function makeStore(t: { after: (fn: () => void) => void }): GameStore {
+  const dir = mkdtempSync(join(tmpdir(), "suzushiro-store-test-"));
+  const store = new GameStore(dir);
+  t.after(() => {
+    store.close();
+    rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  });
+  return store;
+}
+
 test("new users start at 100 points and username updates stick", (t) => {
-  const store = new GameStore(makeDir(t));
-  t.after(() => store.close());
+  const store = makeStore(t);
   assert.equal(store.getUser("player-1", "Player One").points, 100);
   assert.equal(store.getUser("player-1", "Renamed").username, "Renamed");
   assert.equal(store.getUser("player-1").username, "Renamed");
 });
 
 test("recordGame updates balance, counters and log atomically", (t) => {
-  const store = new GameStore(makeDir(t));
-  t.after(() => store.close());
+  const store = makeStore(t);
   const after = store.recordGame({
     userId: "p1",
     username: "P1",
@@ -56,8 +67,7 @@ test("recordGame updates balance, counters and log atomically", (t) => {
 });
 
 test("a result that would go negative is rejected and rolled back", (t) => {
-  const store = new GameStore(makeDir(t));
-  t.after(() => store.close());
+  const store = makeStore(t);
   assert.equal(
     store.recordGame({
       userId: "p1",
@@ -95,8 +105,7 @@ test("a result that would go negative is rejected and rolled back", (t) => {
 });
 
 test("recordGame validates its input", (t) => {
-  const store = new GameStore(makeDir(t));
-  t.after(() => store.close());
+  const store = makeStore(t);
   assert.throws(
     () => store.recordGame({ userId: "p", game: "", result: "win" }),
     /game is required/,
@@ -118,8 +127,7 @@ test("recordGame validates its input", (t) => {
 });
 
 test("adjustPoints records a system log and rejects negative balances", (t) => {
-  const store = new GameStore(makeDir(t));
-  t.after(() => store.close());
+  const store = makeStore(t);
   const after = store.adjustPoints({
     userId: "p1",
     username: "P1",
@@ -146,8 +154,7 @@ test("adjustPoints records a system log and rejects negative balances", (t) => {
 });
 
 test("ranking orders by points, then wins, then fewer games", (t) => {
-  const store = new GameStore(makeDir(t));
-  t.after(() => store.close());
+  const store = makeStore(t);
   store.adjustPoints({ userId: "a", username: "A", amount: 100 });
   store.adjustPoints({ userId: "b", username: "B", amount: 100 });
   store.recordGame({
@@ -167,8 +174,7 @@ test("ranking orders by points, then wins, then fewer games", (t) => {
 });
 
 test("game/global/user stats exclude system adjustments", (t) => {
-  const store = new GameStore(makeDir(t));
-  t.after(() => store.close());
+  const store = makeStore(t);
   store.recordGame({
     userId: "p1",
     username: "P1",
@@ -216,8 +222,7 @@ test("game/global/user stats exclude system adjustments", (t) => {
 });
 
 test("finishGame applies the point table", (t) => {
-  const store = new GameStore(makeDir(t));
-  t.after(() => store.close());
+  const store = makeStore(t);
   const record = finishGame(store, {
     userId: "p1",
     username: "P1",
@@ -240,8 +245,8 @@ test("data persists across close and reopen", (t) => {
   });
   first.close();
   const second = new GameStore(dir);
-  t.after(() => second.close());
   assert.equal(second.getUser("p1").points, 115);
+  second.close();
 });
 
 test("migration creates a fresh database with schema version 3", (t) => {
@@ -277,9 +282,9 @@ test("migration opens an existing database unconverted and adds missing columns"
   assert.ok(report.backups.length === 1, "startup backup was taken");
 
   const store = new GameStore(dir);
-  t.after(() => store.close());
   assert.equal(store.getUser("p1", "Legacy").points, 777);
   assert.equal(store.getGameLogs({ userId: "p1" }).length, 1);
+  store.close();
 });
 
 test("startup backup generations are pruned to the retention count", (t) => {

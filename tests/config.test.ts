@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
+import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { ConfigError, parseConfig } from "../src/config/env.js";
 
 test("config defaults: data dir, backup on, intent opt-in off", () => {
-  const config = parseConfig({}, { cwd: "/srv/bot" });
+  // 💡 パス区切りは OS 依存のため、期待値も path で組み立てる
+  const cwd = resolve("srv", "bot");
+  const config = parseConfig({}, { cwd });
   assert.equal(config.token, null);
-  assert.equal(config.dataDir, "/srv/bot/data");
+  assert.equal(config.dataDir, join(cwd, "data"));
   assert.equal(config.backupOnStart, true);
   assert.equal(config.backupRetention, 10);
   assert.equal(config.displayName, "suzushiro");
@@ -15,13 +18,15 @@ test("config defaults: data dir, backup on, intent opt-in off", () => {
 });
 
 test("config: legacy MABUSABA_DATA_DIR still works, SUZUSHIRO_ wins", () => {
-  assert.equal(parseConfig({ MABUSABA_DATA_DIR: "/old/data" }).dataDir, "/old/data");
+  const oldDir = resolve("old", "data");
+  const newDir = resolve("new", "data");
+  assert.equal(parseConfig({ MABUSABA_DATA_DIR: oldDir }).dataDir, oldDir);
   assert.equal(
     parseConfig({
-      MABUSABA_DATA_DIR: "/old/data",
-      SUZUSHIRO_DATA_DIR: "/new/data",
+      MABUSABA_DATA_DIR: oldDir,
+      SUZUSHIRO_DATA_DIR: newDir,
     }).dataDir,
-    "/new/data",
+    newDir,
   );
 });
 

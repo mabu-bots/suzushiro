@@ -18,7 +18,6 @@
 
 ### 追加
 
-- テストのパス期待値と一時ディレクトリの後始末順序を Windows でも通る形へ修正（CI の Windows ジョブで発覚）。
 - `/frame`: 添付画像（PNG / JPEG / WebP / GIF、8MB上限）を額縁に入れた合成画像を返す。style は金・木・黒・白・銀、shadow で壁のドロップシャドウと内側陰影、title / author で銘板表示。合成は `scripts/frame_image.py`（Python / Pillow、外部APIなし）が行い、銘板用フォント（Noto Sans JP、SIL Open Font License 1.1）を `assets/fonts/` に同梱する。実行には python3 と Pillow が必要。
 - チャンネル制限: コマンド別設定に `*` または `all` を書くと、既定の制限を上書きして全チャンネルで実行できる。
 - 成果物はソースの自動添付のみ（配布用バイナリは含まない）。

@@ -5,7 +5,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | バージョン | 2.1.0 |
-| 実装 | TypeScript（Node.js 22+, discord.js 14, better-sqlite3） |
+| 実装 | TypeScript（Node.js 22.9.0 以上 27 未満、discord.js 14、better-sqlite3） |
 | データ | SQLite `games.db`（WAL、スキーマ版数 3） |
 
 ## 機能
@@ -131,12 +131,19 @@ src/
   domain/             純ロジック: games/（9種）、content/、points、channelPolicy、presence
   discord/            discord.js を使う唯一の層: app、content、presence、commands/、game/
 tests/                node:test（ドメイン・ストア・設定・パリティ fixture 比較）
-scripts/              check-boundaries.mjs / check-public.mjs
+scripts/              check-boundaries.mjs / check-public.mjs / frame_image.py ほか
 deploy/               pm2 / systemd テンプレート
 docs/parity.md        旧実装とのパリティ確認表
 ```
 
 層の依存方向は `scripts/check-boundaries.mjs` で強制されます（discord → domain/platform/config、domain → platform/config、platform → config）。
+
+## `/frame` の配置注意
+
+- `/frame` は v2.1.0 でこのリポジトリへ取り込み済みです。合成スクリプト `scripts/frame_image.py` と銘板フォント `assets/fonts/` が同梱されています。**`dist/` だけをコピーする再配置では `/frame` が動かない**ので、`scripts/` と `assets/` も一緒に配置してください。
+- 実行には Python 3（Windows では `python`、それ以外では `python3`）と Pillow が必要です。
+- スクリプトとフォントの場所はモジュール位置から解決するため、起動時の作業ディレクトリには依存しません。
+- v2.1.0 より前の「サーバー内配置のみ」の版へ戻す場合や旧配置そのものを復元する場合は、その版はリポジトリに無いため、バックアップ（R2 / 変更前 tar）から戻してください。現行版はリポジトリから再配置できます。
 
 ## デプロイ
 

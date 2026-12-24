@@ -11,6 +11,9 @@
 // 5. The previous server display name outside the parity fixture
 // (it is configurable via SUZUSHIRO_DISPLAY_NAME)
 //
+// 💡 Detected values are never printed (the CI log must not become
+// a second leak); only the location and rule name are reported.
+//
 // 💡 History mode (--history) additionally scans every added line in the
 // history reachable from HEAD, for material removed from the working
 // tree but still present in the current branch history. It deliberately
@@ -24,7 +27,8 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SKIP_DIRS = new Set(["node_modules", "dist", ".git", "data"]);
-const TEXT_EXT = /\.(ts|js|mjs|cjs|json|md|yml|yaml|sh|bat|sql|example|service|txt)$/;
+const TEXT_EXT =
+  /\.(ts|js|mjs|cjs|json|md|yml|yaml|sh|bat|cmd|ps1|py|sql|example|service|txt|toml|ini|cfg|conf)$/;
 
 const SNOWFLAKE_ALLOWED = [
   /^(\d)\1{16,19}$/, // repeated-digit fakes, e.g. 111111111111111111
@@ -68,12 +72,12 @@ function scanLine(line, at, problems, rel) {
   }
   for (const match of line.matchAll(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g)) {
     if (!match[0].startsWith("127.") && match[0] !== "0.0.0.0") {
-      problems.push(`${at}: non-loopback IPv4 ${match[0]}`);
+      problems.push(`${at}: non-loopback IPv4`);
     }
   }
   for (const match of line.matchAll(/\b\d{17,20}\b/g)) {
     if (!SNOWFLAKE_ALLOWED.some((pattern) => pattern.test(match[0]))) {
-      problems.push(`${at}: snowflake-like ID ${match[0]}`);
+      problems.push(`${at}: snowflake-like ID`);
     }
   }
   if (LEGACY_NAME.test(line) && !LEGACY_NAME_ALLOWED.has(rel)) {

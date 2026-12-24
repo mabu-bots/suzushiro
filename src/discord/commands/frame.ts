@@ -3,9 +3,11 @@
 // 合成は scripts/frame_image.py（Python / Pillow）が行う。
 
 import { execFile } from "node:child_process";
+import { existsSync } from "node:fs";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import {
   AttachmentBuilder,
@@ -16,6 +18,25 @@ import {
 import type { Logger } from "../../platform/logger.js";
 
 const execFileAsync = promisify(execFile);
+
+// 🎨 合成スクリプトとフォントのある配置ルートを探す
+// 💡 起動時の作業ディレクトリ依存だと、配置先と違う場所から起動しただけで
+// /frame が壊れる。モジュール位置（dist 配下でも src 配下でも）から祖先を
+// たどり、scripts/frame_image.py のある場所をルートとする。
+export function frameAssetRoot(startDir: string = dirname(fileURLToPath(import.meta.url))): string {
+  let dir = resolve(startDir);
+  for (;;) {
+    if (existsSync(join(dir, "scripts", "frame_image.py"))) return dir;
+    const parent = dirname(dir);
+    if (parent === dir) return resolve(startDir);
+    dir = parent;
+  }
+}
+
+// 🎨 Python 実行ファイル名（Windows では python3 が使えないことが多い）
+export function framePythonCommand(platform: string = process.platform): string {
+  return platform === "win32" ? "python" : "python3";
+}
 
 // 🎨 上限値
 const MAX_ATTACHMENT_BYTES = 8 * 1024 * 1024;
@@ -89,9 +110,9 @@ export async function handleFrame(
     await writeFile(inputPath, Buffer.from(await response.arrayBuffer()));
 
     // 🎨 合成スクリプトを実行する
-    const root = process.cwd();
+    const root = frameAssetRoot();
     await execFileAsync(
-      "python3",
+      framePythonCommand(),
       [
         join(root, "scripts", "frame_image.py"),
         inputPath,

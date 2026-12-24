@@ -11,14 +11,14 @@
     "typescript": "^5.9.3"
   },
   "engines": {
-    "node": ">=22 <27"
+    "node": ">=22.9.0 <27"
   },
   "license": "MIT",
   "main": "dist/src/index.js",
   "name": "suzushiro",
   "private": true,
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "node scripts/clean-dist.mjs && tsc -p tsconfig.json",
     "check": "npm run typecheck && npm run check:boundaries && npm run check:public && npm test",
     "check:boundaries": "node scripts/check-boundaries.mjs",
     "check:public": "node scripts/check-public.mjs",
@@ -27,7 +27,7 @@
     "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\" \"scripts/*.mjs\" \"package.json\" \"tsconfig.json\" \"deploy/*.cjs\" \".github/workflows/*.yml\" \".github/dependabot.yml\"",
     "format:check": "prettier --check \"src/**/*.ts\" \"tests/**/*.ts\" \"scripts/*.mjs\" \"package.json\" \"tsconfig.json\" \"deploy/*.cjs\" \".github/workflows/*.yml\" \".github/dependabot.yml\"",
     "start": "node --env-file-if-exists=.env dist/src/index.js",
-    "test": "npm run build && node --test dist/tests/*.test.js",
+    "test": "npm run build && node scripts/run-tests.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "type": "module",

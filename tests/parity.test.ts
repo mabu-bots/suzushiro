@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { commandBuilders } from "../src/discord/app.js";
 import { PREFIX_COMMANDS } from "../src/discord/content.js";
@@ -16,7 +16,10 @@ interface Fixture {
 }
 
 const fixture = JSON.parse(
-  readFileSync(join(process.cwd(), "tests/fixtures/commands.json"), "utf8"),
+  readFileSync(
+    fileURLToPath(new URL("../../tests/fixtures/commands.json", import.meta.url)),
+    "utf8",
+  ),
 ) as Fixture;
 
 test("slash command definitions match the production fixture exactly", () => {

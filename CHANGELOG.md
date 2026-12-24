@@ -1,11 +1,21 @@
 # Changelog
 
+## v2.1.0（2026-12-24）
+
+- 本番反映: 済み（`/frame` を含め本番で稼働中。今回、本番配置にのみあった `/frame` をこのリポジトリへ取り込んだ。コメント形式などの整形差分があるため、この版のコードそのものの本番再配置は未実施。このRelease作成自体は本番変更ではない）
+- 実機確認: 本番稼働で確認済み（このタグ付けに伴う新規の実機確認は未実施）
+
+### 追加
+
+- `/frame`: 添付画像（PNG / JPEG / WebP / GIF、8MB上限）を額縁に入れた合成画像を返す。style は金・木・黒・白・銀、shadow で壁のドロップシャドウと内側陰影、title / author で銘板表示。合成は `scripts/frame_image.py`（Python / Pillow、外部APIなし）が行い、銘板用フォント（Noto Sans JP、SIL Open Font License 1.1）を `assets/fonts/` に同梱する。実行には python3 と Pillow が必要。
+- チャンネル制限: コマンド別設定に `*` または `all` を書くと、既定の制限を上書きして全チャンネルで実行できる。
+- 成果物はソースの自動添付のみ（配布用バイナリは含まない）。
+
 ## v2.0.0 - 2026-12-12
 
 First release of the redesigned implementation. Commands, user-facing
 strings, and data formats preserve parity with the previous release,
 while the internal structure and safe defaults were rebuilt.
-
 
 ### Changed
 

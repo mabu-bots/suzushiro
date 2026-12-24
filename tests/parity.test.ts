@@ -29,6 +29,7 @@ test("slash command definitions match the production fixture exactly", () => {
   ) as Array<Record<string, unknown>>;
   assert.deepEqual(actual, fixture.commands);
   assert.deepEqual(actual.map((c) => c.name).sort(), [
+    "frame",
     "game",
     "game-logs",
     "game-points",

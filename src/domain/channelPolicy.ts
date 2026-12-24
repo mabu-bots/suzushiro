@@ -26,16 +26,25 @@ export function parseChannelIds(value: unknown): string[] {
   ];
 }
 
+// 🎨 全チャンネル許可を表す設定値かどうかを判定する
+function isAllowEverywhereValue(value: string): boolean {
+  const normalized = value.trim().toLowerCase();
+  return normalized === "*" || normalized === "all";
+}
+
 export function getAllowedChannelIds(
   commandName: string,
   env: ChannelPolicyEnv = {},
 ): string[] | null {
   const specificValue = env[commandKey(commandName)];
   if (specificValue !== undefined && specificValue.trim() !== "") {
+    // 🎨 "*" または "all" は既定の制限を上書きして全チャンネルで実行できる
+    if (isAllowEverywhereValue(specificValue)) return null;
     return parseChannelIds(specificValue);
   }
   const defaultValue = env.DEFAULT_COMMAND_CHANNELS;
   if (defaultValue !== undefined && defaultValue.trim() !== "") {
+    if (isAllowEverywhereValue(defaultValue)) return null;
     return parseChannelIds(defaultValue);
   }
   return null;

@@ -24,6 +24,7 @@ import {
   handleGamePoints,
   handleGameStats,
 } from "./commands/admin.js";
+import { frameCommand, handleFrame } from "./commands/frame.js";
 import {
   handleProfile,
   handleRanking,
@@ -56,6 +57,7 @@ export function commandBuilders(displayName: string) {
     gameStatsCommand,
     profileCommand,
     rankingCommand,
+    frameCommand,
   ];
 }
 
@@ -171,6 +173,9 @@ export function createClient(deps: AppDeps): {
             break;
           case "ranking":
             await handleRanking(interaction, store, config.displayName);
+            break;
+          case "frame":
+            await handleFrame(interaction, logger);
             break;
           default:
             break;

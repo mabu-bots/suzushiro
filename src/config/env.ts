@@ -32,6 +32,7 @@ const COMMAND_NAMES = [
   "game-stats",
   "profile",
   "ranking",
+  "frame",
 ];
 
 const KNOWN_KEYS = new Set([

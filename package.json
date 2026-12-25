@@ -28,7 +28,8 @@
     "format:check": "prettier --check \"src/**/*.ts\" \"tests/**/*.ts\" \"scripts/*.mjs\" \"package.json\" \"tsconfig.json\" \"deploy/*.cjs\" \".github/workflows/*.yml\" \".github/dependabot.yml\"",
     "start": "node --env-file-if-exists=.env dist/src/index.js",
     "test": "npm run build && node scripts/run-tests.mjs",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "audit": "npm audit --audit-level=high"
   },
   "type": "module",
   "version": "2.1.0",

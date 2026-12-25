@@ -1,155 +1,213 @@
 # suzushiro
 
-おみくじ・ランダム・今日のコンテンツと、ポイント制ミニゲーム（ランキング・履歴）を統合した Discord Bot。
+[English](README.md) | [日本語](README.ja.md)
 
-| 項目 | 内容 |
-| --- | --- |
-| バージョン | 2.1.0 |
-| 実装 | TypeScript（Node.js 22.9.0 以上 27 未満、discord.js 14、better-sqlite3） |
-| データ | SQLite `games.db`（WAL、スキーマ版数 3） |
+A Discord bot combining omikuji (fortune slips), random daily content, and
+point-based mini games with rankings and history.
 
-## 機能
+Note: the bot's user-facing messages are in Japanese.
 
-- `/omikuji`: 今日の運勢（7種、等確率）
-- `/random`: 今日のひとことガチャ（5%で激レア）
-- `/today`: 今日の○○（5%で超レア）
-- `/game`: ミニゲームのメニュー（DM不可）。サイコロ、コイントス、じゃんけん、HIGH & LOW、スロット、拡張ゲーム（Blackjack / Roulette / Quiz / 数字当て）
-- `/profile [user]`: ポイント、プレイ数、勝敗、勝率
-- `/ranking`: ポイントランキング（上位10件）
-- `/frame`: 添付画像を額縁に入れた合成画像を返す（style=金/木/黒/白/銀、shadow、title/authorで銘板表示、8MB上限）
-- `/game-points <user> <amount> <reason>`: 管理者（サーバー管理権限）によるポイント調整（±1,000,000まで、理由必須）
-- `/game-logs [user] [game]`: 管理者によるゲーム履歴確認（最新20件）
-- `/game-stats`: 管理者によるゲーム統計
-- プレゼンスは Playing で1分周期に「起動して <経過時間>」と「現在時刻 HH:MM JST」を交互表示（分境界の200ms前に先行送信）
-- コマンド実行ごとに `[exec]` 形式の1行ログを標準出力へ出す（入力テキストは記録しない）
+| Item           | Detail                                                                 |
+| -------------- | ---------------------------------------------------------------------- |
+| Version        | 2.1.0                                                                  |
+| Implementation | TypeScript (Node.js >= 22.9.0 and < 27, discord.js 14, better-sqlite3) |
+| Data           | SQLite `games.db` (WAL, schema version 3)                              |
 
-テキストコマンド（完全一致のみ）も使えます。ただし特権インテントのため明示 opt-in です（下記）。
+## Features
 
-| 入力 | コマンド |
-| --- | --- |
+- `/omikuji`: today's fortune (7 kinds, equal probability)
+- `/random`: today's one-liner gacha (5% super rare)
+- `/today`: today's something (5% ultra rare)
+- `/game`: mini-game menu (not usable in DMs). Dice, coin toss,
+  rock-paper-scissors, HIGH & LOW, slots, and extended games
+  (Blackjack / Roulette / Quiz / number guessing)
+- `/profile [user]`: points, games played, wins/losses, win rate
+- `/ranking`: point ranking (top 10)
+- `/frame`: returns the attached image composited into a picture frame
+  (style = gold/wood/black/white/silver, shadow, title/author nameplate,
+  8 MB limit)
+- `/game-points <user> <amount> <reason>`: point adjustment by an admin
+  (Manage Guild permission; up to ±1,000,000, reason required)
+- `/game-logs [user] [game]`: game history for admins (latest 20)
+- `/game-stats`: game statistics for admins
+- Presence is Playing, alternating every minute between "uptime <elapsed>"
+  and the current time `HH:MM JST` (sent 200 ms before the minute boundary)
+- Each command execution prints a one-line `[exec]` log to stdout (input
+  text is not recorded)
+
+Exact-match text commands are also available, but they are explicit opt-in
+because they need a privileged intent (see below).
+
+| Input                   | Command    |
+| ----------------------- | ---------- |
 | `!omikuji` / `おみくじ` | `/omikuji` |
-| `random` / `ランダム` | `/random` |
-| `today` / `今日` | `/today` |
+| `random` / `ランダム`   | `/random`  |
+| `today` / `今日`        | `/today`   |
 
-## ゲームとポイント
+## Games and points
 
-新規ユーザーの初期ポイントは100pt。負けて残高がマイナスになる結果は拒否されます。
+New users start with 100 pt. Results that would take a balance negative on
+a loss are rejected.
 
-| ゲーム | 勝ち | 負け | 引き分け | 備考 |
-| --- | --- | --- | --- | --- |
-| サイコロ | +10 | -5 | 0 | Botと1〜6の出目勝負 |
-| コイントス | - | - | 0 | 結果表示のみ（引き分け扱い） |
-| じゃんけん | +15 | -5 | 0 | |
-| HIGH & LOW | +20 | -5 | 0 | 同じ数字は引き分け |
-| スロット | +15 | -5 | - | 3つ揃いでジャックポット +50 |
-| Blackjack | +25 | -10 | +5 | ディーラーは17以上で停止 |
-| Roulette | +20 | -10 | - | 赤・黒・緑の色当て |
-| Quiz | +15 | -5 | - | 4択クイズ |
-| 数字当て | +20 | -5 | - | 1〜6を3回まで、大小ヒント付き |
+| Game                | Win | Loss | Draw | Notes                                               |
+| ------------------- | --- | ---- | ---- | --------------------------------------------------- |
+| Dice                | +10 | -5   | 0    | Roll 1-6 against the bot                            |
+| Coin toss           | -   | -    | 0    | Result display only (treated as draw)               |
+| Rock-paper-scissors | +15 | -5   | 0    |                                                     |
+| HIGH & LOW          | +20 | -5   | 0    | Same number is a draw                               |
+| Slots               | +15 | -5   | -    | Three of a kind is a +50 jackpot                    |
+| Blackjack           | +25 | -10  | +5   | Dealer stands on 17 or more                         |
+| Roulette            | +20 | -10  | -    | Guess red / black / green                           |
+| Quiz                | +15 | -5   | -    | Four-choice quiz                                    |
+| Number guessing     | +20 | -5   | -    | Guess 1-6 in up to 3 tries, with higher/lower hints |
 
-## クイックスタート
+## Quick start
 
 ```bash
 npm ci
-cp .env.example .env   # DISCORD_TOKEN を設定
+cp .env.example .env   # set DISCORD_TOKEN
 npm run build
 npm start
 ```
 
-トークン未設定のまま起動すると、ネットワークへ一切接続せず設定エラーで終了します。
+Starting without a token exits with a configuration error without connecting
+to the network at all.
 
-開発用コマンド:
+Development commands:
 
 ```bash
-npm run typecheck       # 型チェック
-npm test                # ビルド＋全テスト
-npm run check           # 型・境界・公開スキャン・テスト
-npm run format:check    # 整形チェック
-npm run db:check        # DB移行と整合性チェック（トークン不要）
-npm run db:backup       # バックアップ付きで同上
+npm run typecheck       # type check
+npm test                # build + all tests
+npm run check           # types, boundaries, public scan, tests
+npm run format:check    # formatting check
+npm run db:check        # DB migration and integrity check (no token needed)
+npm run db:backup       # same, with backup
 ```
 
-## 必要なインテント・権限
+## Required intents and permissions
 
-- 既定のインテント: `Guilds`, `GuildMessages`
-- `ENABLE_MESSAGE_CONTENT_INTENT=true` のときだけ特権インテント **Message Content Intent** を要求します。テキストコマンドを使う場合は Discord Developer Portal 側でも有効化してください。無効（既定）の場合、テキストコマンドは反応しません（スラッシュコマンドは通常どおり使えます）。
-- Bot 権限: チャンネルを見る、メッセージを送信する、埋め込みリンク。管理コマンド（`/game-points` など）は実行者にサーバー管理（Manage Guild）権限が必要です（定義側の既定権限に加え、実行時にも確認します）。
-- スラッシュコマンドは起動時にグローバル登録（全置換）されます。
+- Default intents: `Guilds`, `GuildMessages`
+- Only with `ENABLE_MESSAGE_CONTENT_INTENT=true` does the bot request the
+  privileged **Message Content Intent**. To use text commands, also enable
+  it in the Discord Developer Portal. When disabled (the default), text
+  commands do not respond (slash commands work as usual).
+- Bot permissions: View Channel, Send Messages, Embed Links. Admin commands
+  (`/game-points` etc.) require the invoker to have the Manage Guild
+  permission (checked both in the definition defaults and at runtime).
+- Slash commands are registered globally (full replacement) at startup.
 
-## 環境変数
+## Environment variables
 
-| 変数 | 必須 | 既定値 | 説明 |
-| --- | --- | --- | --- |
-| `DISCORD_TOKEN` | ○ | - | Bot のトークン。未設定だと起動しない |
-| `ENABLE_MESSAGE_CONTENT_INTENT` | | `false` | テキストコマンド用特権インテントの opt-in |
-| `SUZUSHIRO_DISPLAY_NAME` | | `suzushiro` | ゲーム画面タイトル等に使う表示名 |
-| `SUZUSHIRO_DATA_DIR` | | `./data` | DB とバックアップの保存先 |
-| `MABUSABA_DATA_DIR` | | - | 旧互換の保存先指定（`SUZUSHIRO_DATA_DIR` が優先） |
-| `DB_BACKUP_ON_START` | | `true` | 起動時に DB バックアップを取るか |
-| `DB_BACKUP_RETENTION` | | `10` | バックアップ保持世代数（最小1） |
-| `LOG_LEVEL` | | `info` | `debug` / `info` / `warn` / `error` |
-| `DEFAULT_COMMAND_CHANNELS` | | （制限なし） | 全コマンド共通の許可チャンネルID（カンマ・空白区切り） |
-| `COMMAND_CHANNELS_<NAME>` | | - | コマンド別の許可チャンネルID（例: `COMMAND_CHANNELS_GAME`、`COMMAND_CHANNELS_GAME_LOGS`） |
+| Variable                        | Required | Default     | Description                                                                                  |
+| ------------------------------- | -------- | ----------- | -------------------------------------------------------------------------------------------- |
+| `DISCORD_TOKEN`                 | Yes      | -           | Bot token. The bot will not start without it                                                 |
+| `ENABLE_MESSAGE_CONTENT_INTENT` |          | `false`     | Opt-in privileged intent for text commands                                                   |
+| `SUZUSHIRO_DISPLAY_NAME`        |          | `suzushiro` | Display name used in game titles etc.                                                        |
+| `SUZUSHIRO_DATA_DIR`            |          | `./data`    | Directory for the DB and backups                                                             |
+| `MABUSABA_DATA_DIR`             |          | -           | Legacy data directory name (`SUZUSHIRO_DATA_DIR` wins)                                       |
+| `DB_BACKUP_ON_START`            |          | `true`      | Back up the DB on startup                                                                    |
+| `DB_BACKUP_RETENTION`           |          | `10`        | Backup generations to keep (minimum 1)                                                       |
+| `LOG_LEVEL`                     |          | `info`      | `debug` / `info` / `warn` / `error`                                                          |
+| `DEFAULT_COMMAND_CHANNELS`      |          | (no limit)  | Allowed channel IDs for all commands (comma/space separated)                                 |
+| `COMMAND_CHANNELS_<NAME>`       |          | -           | Per-command allowed channel IDs (e.g. `COMMAND_CHANNELS_GAME`, `COMMAND_CHANNELS_GAME_LOGS`) |
 
-未知の `SUZUSHIRO_*` / `COMMAND_CHANNELS_*` 等はタイプミスの疑いとして警告ログを出します。不正な真偽値・数値は起動時にエラーになります。
+Unknown `SUZUSHIRO_*` / `COMMAND_CHANNELS_*` etc. variables produce a
+warning log as suspected typos. Invalid boolean/number values cause a
+startup error.
 
-### コマンドの実行チャンネル制限
+### Command channel restrictions
 
-- コマンド別設定が無ければ `DEFAULT_COMMAND_CHANNELS`、どちらも未設定・空なら制限なし
-- コマンド別設定に `*` または `all` を書くと、既定の制限を上書きして全チャンネルで実行できる
-- チャンネルIDは17〜20桁の数字以外は無視される
-- スレッド内では親チャンネルが許可されていれば実行できる
-- 制限に引っかかったスラッシュコマンド・ボタンには案内（自分にだけ見える）が返り、テキストコマンドは無視される。ボタンは `/game` の設定で判定される
+- Without a per-command setting, `DEFAULT_COMMAND_CHANNELS` applies; if
+  neither is set (or empty), there is no restriction
+- Writing `*` or `all` in a per-command setting overrides the default
+  restriction and allows all channels
+- Channel IDs that are not 17-20 digit numbers are ignored
+- In threads, the command runs if the parent channel is allowed
+- Slash commands and buttons caught by a restriction get an ephemeral
+  notice; text commands are ignored. Buttons are judged by the `/game`
+  setting
 
-## データとバックアップ
+## Data and backups
 
-- DB は `<データ保存先>/games.db`（SQLite、WAL）。テーブルは `users` / `game_logs` / `schema_meta`（版数3）
-- 起動時に移行が走ります: バックアップ → 整合性チェック → 不足テーブル・列の追加（既存行数は不変）→ 版数記録 → 世代整理 → 整合性チェック
-- バックアップは `<データ保存先>/backups/<UTC時刻>/` に世代管理されます
+- The DB is `<data dir>/games.db` (SQLite, WAL). Tables are `users` /
+  `game_logs` / `schema_meta` (version 3)
+- Migration runs at startup: backup → integrity check → add missing
+  tables/columns (existing row counts unchanged) → record version →
+  prune generations → integrity check
+- Backups are generation-managed under `<data dir>/backups/<UTC time>/`
 
-## 旧実装からの移行
+## Migrating from the previous implementation
 
-旧実装（JavaScript 版）からの移行手順:
+Steps to migrate from the previous (JavaScript) implementation:
 
-1. 旧プロセスを停止する。
-2. データ保存先を合わせる。旧既定は `src/data`、新既定は `./data` です。**無変換で開ける**ので、次のどちらか:
-   - `SUZUSHIRO_DATA_DIR=<旧>/src/data` を設定してそのまま使う、または
-   - `games.db`（と `backups/`）を新しい `./data/` へコピーする。
-3. テキストコマンドを従来どおり使う場合は `ENABLE_MESSAGE_CONTENT_INTENT=true` を設定する（既定では無効）。
-4. 旧タイトル表示を維持したい場合は `SUZUSHIRO_DISPLAY_NAME` に旧表示名を設定する（既定は `suzushiro`）。
-5. `npm ci && npm run build && npm start`。起動時にバックアップと移行が走り、スラッシュコマンドが再登録されます（定義は旧と同一。表示名を変えた場合のみ `/game` の説明文が変わります）。
+1. Stop the old process.
+2. Align the data directory. The old default is `src/data`; the new default
+   is `./data`. The DB **opens without conversion**, so either:
+   - set `SUZUSHIRO_DATA_DIR=<old>/src/data` and keep using it, or
+   - copy `games.db` (and `backups/`) into the new `./data/`.
+3. To keep using text commands as before, set
+   `ENABLE_MESSAGE_CONTENT_INTENT=true` (disabled by default).
+4. To keep the old title display, set the old display name in
+   `SUZUSHIRO_DISPLAY_NAME` (default is `suzushiro`).
+5. `npm ci && npm run build && npm start`. Backup and migration run at
+   startup, and slash commands are re-registered (definitions are identical
+   to the previous implementation; only the `/game` description changes if
+   you changed the display name).
 
-環境変数名（`DISCORD_TOKEN`、`DB_BACKUP_*`、`SUZUSHIRO_DATA_DIR` / `MABUSABA_DATA_DIR`、`DEFAULT_COMMAND_CHANNELS`、`COMMAND_CHANNELS_*`）は旧のまま使えます。`.env` の読み込みは dotenv から Node 標準の `--env-file-if-exists=.env`（`npm start` と pm2 テンプレート）に変わりました。
+Environment variable names (`DISCORD_TOKEN`, `DB_BACKUP_*`,
+`SUZUSHIRO_DATA_DIR` / `MABUSABA_DATA_DIR`, `DEFAULT_COMMAND_CHANNELS`,
+`COMMAND_CHANNELS_*`) carry over as-is. `.env` loading changed from dotenv
+to Node's built-in `--env-file-if-exists=.env` (`npm start` and the pm2
+template).
 
-## ディレクトリ構成
+## Directory layout
 
 ```
 src/
-  index.ts            composition root（設定→移行→配線→起動）
-  config/env.ts       環境変数の解析・検証（旧名フォールバック、タイプミス警告）
-  platform/           logger、execLog、database（移行・バックアップ）、gameStore
-  domain/             純ロジック: games/（9種）、content/、points、channelPolicy、presence
-  discord/            discord.js を使う唯一の層: app、content、presence、commands/、game/
-tests/                node:test（ドメイン・ストア・設定・パリティ fixture 比較）
-scripts/              check-boundaries.mjs / check-public.mjs / frame_image.py ほか
-deploy/               pm2 / systemd テンプレート
-docs/parity.md        旧実装とのパリティ確認表
+  index.ts            composition root (config -> migration -> wiring -> start)
+  config/env.ts       environment parsing/validation (legacy fallbacks, typo warnings)
+  platform/           logger, execLog, database (migration/backup), gameStore
+  domain/             pure logic: games/ (9 kinds), content/, points, channelPolicy, presence
+  discord/            the only layer using discord.js: app, content, presence, commands/, game/
+tests/                node:test (domain, store, config, parity fixture comparison)
+scripts/              check-boundaries.mjs / check-public.mjs / frame_image.py, etc.
+deploy/               pm2 / systemd templates
+docs/parity.md        parity checklist against the previous implementation
 ```
 
-層の依存方向は `scripts/check-boundaries.mjs` で強制されます（discord → domain/platform/config、domain → platform/config、platform → config）。
+Layer dependency direction is enforced by `scripts/check-boundaries.mjs`
+(discord → domain/platform/config, domain → platform/config,
+platform → config).
 
-## `/frame` の配置注意
+## Deployment notes for `/frame`
 
-- `/frame` は v2.1.0 でこのリポジトリへ取り込み済みです。合成スクリプト `scripts/frame_image.py` と銘板フォント `assets/fonts/` が同梱されています。**`dist/` だけをコピーする再配置では `/frame` が動かない**ので、`scripts/` と `assets/` も一緒に配置してください。
-- 実行には Python 3（Windows では `python`、それ以外では `python3`）と Pillow が必要です。
-- スクリプトとフォントの場所はモジュール位置から解決するため、起動時の作業ディレクトリには依存しません。
-- v2.1.0 より前の「サーバー内配置のみ」の版へ戻す場合や旧配置そのものを復元する場合は、その版はリポジトリに無いため、バックアップ（R2 / 変更前 tar）から戻してください。現行版はリポジトリから再配置できます。
+- `/frame` was brought into this repository in v2.1.0. The compositing
+  script `scripts/frame_image.py` and the nameplate fonts in
+  `assets/fonts/` are bundled. **Redeploying by copying only `dist/` will
+  break `/frame`**, so deploy `scripts/` and `assets/` together with it.
+- Running it requires Python 3 (`python` on Windows, `python3` elsewhere)
+  and Pillow.
+- The script and font locations are resolved from the module location, so
+  they do not depend on the working directory at startup.
+- If you roll back to a pre-v2.1.0 version that only existed in a server
+  deployment, or restore that old deployment itself, that version is not in
+  this repository; restore it from a backup. The current version can be
+  redeployed from this repository.
 
-## デプロイ
+## Deployment
 
 - pm2: `deploy/ecosystem.config.cjs`
-- systemd: `deploy/suzushiro.service`（パスは環境に合わせて編集）
+- systemd: `deploy/suzushiro.service` (edit paths for your environment)
 
-## ライセンス
+## Related documents
 
-MIT（[LICENSE](LICENSE)）。`package.json` は公開可否の最終判断まで `"private": true` です。
+- Design: [DESIGN.md](DESIGN.md)
+- Changelog: [CHANGELOG.md](CHANGELOG.md)
+- Parity notes: [docs/parity.md](docs/parity.md)
+- Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Security: [SECURITY.md](SECURITY.md)
+
+## License
+
+MIT ([LICENSE](LICENSE)). `"private": true` in `package.json` is there to
+prevent accidental publishing to npm.

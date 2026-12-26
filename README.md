@@ -9,7 +9,7 @@ Note: the bot's user-facing messages are in Japanese.
 
 | Item           | Detail                                                                 |
 | -------------- | ---------------------------------------------------------------------- |
-| Version        | 2.1.1                                                                  |
+| Version        | 2.1.2                                                                  |
 | Implementation | TypeScript (Node.js >= 22.9.0 and < 27, discord.js 14, better-sqlite3) |
 | Data           | SQLite `games.db` (WAL, schema version 3)                              |
 
@@ -25,7 +25,7 @@ Note: the bot's user-facing messages are in Japanese.
 - `/ranking`: point ranking (top 10)
 - `/frame`: returns the attached image composited into a picture frame
   (style = gold/wood/black/white/silver, shadow, title/author nameplate,
-  8 MB limit)
+  8 MB limit; a long nameplate is shrunk and truncated with "…" to fit)
 - `/game-points <user> <amount> <reason>`: point adjustment by an admin
   (Manage Guild permission; up to ±1,000,000, reason required)
 - `/game-logs [user] [game]`: game history for admins (latest 20)

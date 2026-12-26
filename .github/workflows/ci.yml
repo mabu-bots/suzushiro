@@ -42,6 +42,21 @@ jobs:
       - run: npm run check:public
       - run: npm test
 
+  # 🎨 /frame 合成スクリプト（Python / Pillow）の検証
+  frame-image:
+    name: frame-image (Python / Pillow)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install Pillow
+      - run: python -m unittest discover -s tests -p "test_*.py" -v
+
   audit:
     name: dependency audit
     runs-on: ubuntu-latest

@@ -87,6 +87,39 @@ def load_image(path):
     return img
 
 
+# 🎨 銘板テキストを額縁の幅に収める
+# 💡 まず文字を小さくし、それでも収まらなければ末尾を「…」で省略する。
+# 銘板が額縁からはみ出して左右が切れるのを防ぐ。
+def fit_plate_text(draw, text, font_path, font_bold_path, max_plate_w, initial_size):
+    def load_font(size):
+        try:
+            return ImageFont.truetype(font_bold_path or font_path, size)
+        except Exception:
+            return ImageFont.truetype(font_path, size)
+
+    def text_width(value, font):
+        bbox = draw.textbbox((0, 0), value, font=font)
+        return bbox[2] - bbox[0]
+
+    font_size = initial_size
+    font = load_font(font_size)
+    while font_size > 11:
+        pad_x = round(font_size * 0.9)
+        if text_width(text, font) + pad_x * 2 <= max_plate_w:
+            return text, font, font_size
+        font_size -= 2
+        font = load_font(font_size)
+    pad_x = round(font_size * 0.9)
+    max_text_w = max(1, max_plate_w - pad_x * 2)
+    if text_width(text, font) <= max_text_w:
+        return text, font, font_size
+    # 🎨 最小サイズでも収まらない場合は省略記号付きで切り詰める
+    truncated = text
+    while truncated and text_width(truncated + "…", font) > max_text_w:
+        truncated = truncated[:-1]
+    return (truncated + "…" if truncated else "…"), font, font_size
+
+
 def compose(img, style_name, shadow, title, author, font_path, font_bold_path):
     style = STYLES[style_name]
     iw, ih = img.size
@@ -175,22 +208,15 @@ def compose(img, style_name, shadow, title, author, font_path, font_bold_path):
     elif author:
         plate_text = author
     if plate_text:
-        font_size = max(16, round(frame_w * 0.42))
-        try:
-            font = ImageFont.truetype(font_bold_path or font_path, font_size)
-        except Exception:
-            font = ImageFont.truetype(font_path, font_size)
-        # 🎨 幅に収まるまで文字を小さくする
-        max_text_w = framed_w - frame_w * 4
-        while font_size > 11:
-            bbox = d.textbbox((0, 0), plate_text, font=font)
-            if bbox[2] - bbox[0] <= max_text_w:
-                break
-            font_size -= 2
-            try:
-                font = ImageFont.truetype(font_bold_path or font_path, font_size)
-            except Exception:
-                font = ImageFont.truetype(font_path, font_size)
+        # 🎨 銘板は額縁幅の92%までに収める（長文は省略記号で切り詰める）
+        plate_text, font, font_size = fit_plate_text(
+            d,
+            plate_text,
+            font_path,
+            font_bold_path,
+            max_plate_w=round(framed_w * 0.92),
+            initial_size=max(16, round(frame_w * 0.42)),
+        )
         bbox = d.textbbox((0, 0), plate_text, font=font)
         text_w = bbox[2] - bbox[0]
         text_h = bbox[3] - bbox[1]

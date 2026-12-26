@@ -9,6 +9,7 @@ import {
   type ButtonInteraction,
   type ChatInputCommandInteraction,
 } from "discord.js";
+import { buildGameErrorMessage } from "../../domain/errorMessages.js";
 import { playCoin } from "../../domain/games/coin.js";
 import { playDice } from "../../domain/games/dice.js";
 import { playHighLow, type HighLowChoice } from "../../domain/games/highlow.js";
@@ -320,7 +321,7 @@ export async function handleGameCommand(
       if (!button.replied && !button.deferred) {
         await button
           .reply({
-            content: "❌ ゲーム処理中にエラーが発生しました。",
+            content: buildGameErrorMessage(error),
             flags: MessageFlags.Ephemeral,
           })
           .catch(() => {});

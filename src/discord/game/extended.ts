@@ -6,6 +6,7 @@ import {
   MessageFlags,
   type ButtonInteraction,
 } from "discord.js";
+import { buildGameErrorMessage } from "../../domain/errorMessages.js";
 import {
   blackjackResult,
   hitBlackjack,
@@ -300,7 +301,7 @@ export class ExtendedGameSessions {
       this.logger.error("❌ /game 拡張ゲーム処理:", error);
       if (!interaction.replied && !interaction.deferred) {
         await interaction.reply({
-          content: "❌ ゲーム処理中にエラーが発生しました。",
+          content: buildGameErrorMessage(error),
           flags: MessageFlags.Ephemeral,
         });
       }

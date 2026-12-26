@@ -9,7 +9,7 @@ Note: the bot's user-facing messages are in Japanese.
 
 | Item           | Detail                                                                 |
 | -------------- | ---------------------------------------------------------------------- |
-| Version        | 2.1.0                                                                  |
+| Version        | 2.1.1                                                                  |
 | Implementation | TypeScript (Node.js >= 22.9.0 and < 27, discord.js 14, better-sqlite3) |
 | Data           | SQLite `games.db` (WAL, schema version 3)                              |
 

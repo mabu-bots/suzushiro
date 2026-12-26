@@ -85,14 +85,14 @@ export async function handleFrame(
   // 🎨 添付の検証（種類とサイズ）
   if (attachment.contentType === null || !ALLOWED_CONTENT_TYPES.has(attachment.contentType)) {
     await interaction.reply({
-      content: "❌ 画像ファイル（PNG / JPEG / WebP / GIF）を添付してください。",
+      content: `❌ 画像ファイル（PNG / JPEG / WebP / GIF）を添付してください（受け取った形式: ${attachment.contentType ?? "不明"}）。`,
       flags: MessageFlags.Ephemeral,
     });
     return;
   }
   if (attachment.size > MAX_ATTACHMENT_BYTES) {
     await interaction.reply({
-      content: "❌ 画像が大きすぎます（上限 8MB）。",
+      content: `❌ 画像が大きすぎます（${(attachment.size / 1024 / 1024).toFixed(1)}MB、上限 8MB）。縮小してからもう一度お試しください。`,
       flags: MessageFlags.Ephemeral,
     });
     return;
@@ -139,7 +139,8 @@ export async function handleFrame(
   } catch (error) {
     logger.error("❌ 額縁合成に失敗しました:", error);
     await interaction.editReply({
-      content: "❌ 合成に失敗しました。画像形式やサイズを確認してもう一度お試しください。",
+      content:
+        "❌ 合成に失敗しました。画像形式（PNG / JPEG / WebP / GIF）とサイズ（8MB以下）を確認して、もう一度お試しください。繰り返す場合は管理者にお知らせください。",
     });
   } finally {
     await rm(workDir, { recursive: true, force: true });

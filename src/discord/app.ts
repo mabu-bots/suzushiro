@@ -13,6 +13,11 @@ import {
   buildChannelRestrictionMessage,
   isCommandAllowedInChannel,
 } from "../domain/channelPolicy.js";
+import {
+  buildCommandErrorMessage,
+  buildGameErrorMessage,
+  buildUnknownCommandMessage,
+} from "../domain/errorMessages.js";
 import { logExec } from "../platform/execLog.js";
 import type { GameStore } from "../platform/gameStore.js";
 import type { Logger } from "../platform/logger.js";
@@ -178,13 +183,21 @@ export function createClient(deps: AppDeps): {
             await handleFrame(interaction, logger);
             break;
           default:
+            // 📌 未対応コマンドは無応答にせず、理由を本人だけに伝える
+            await replyWithInteractionError(
+              interaction,
+              buildUnknownCommandMessage(interaction.commandName),
+            );
             break;
         }
         logExec({ ...execBase, result: "ok" });
       } catch (error) {
         logger.error(`❌ コマンド「${interaction.commandName}」の実行に失敗しました:`, error);
         logExec({ ...execBase, result: "error", error });
-        await replyWithInteractionError(interaction, "❌ コマンドの実行中にエラーが発生しました。");
+        await replyWithInteractionError(
+          interaction,
+          buildCommandErrorMessage(interaction.commandName, error),
+        );
       }
       return;
     }
@@ -209,7 +222,7 @@ export function createClient(deps: AppDeps): {
         await extendedSessions.handleButton(interaction);
       } catch (error) {
         logger.error("❌ ゲームボタンの処理に失敗しました:", error);
-        await replyWithInteractionError(interaction, "❌ ゲーム処理中にエラーが発生しました。");
+        await replyWithInteractionError(interaction, buildGameErrorMessage(error));
       }
     }
   });

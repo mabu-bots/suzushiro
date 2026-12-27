@@ -112,18 +112,32 @@ export const gameLogsCommand = new SlashCommandBuilder()
       .addChoices(...GAME_CHOICES),
   );
 
+// 🎮 ゲーム名の日本語表記（監査ログ・統計で共通）
+const GAME_NAMES: Record<string, string> = {
+  dice: "🎲 サイコロ",
+  coin: "🪙 コイントス",
+  rps: "✊ じゃんけん",
+  highlow: "🎯 HIGH & LOW",
+  slots: "🎰 スロット",
+  blackjack: "🃏 ブラックジャック",
+  roulette: "🎯 ルーレット",
+  quiz: "❓ クイズ",
+  numberguess: "🔢 数字当て",
+  system: "⚙️ システム（ポイント変更）",
+};
+
 function logGameName(game: string): string {
-  // 📌 Basic games plus system only; extended games show their internal
-  // name (preserved from the previous implementation).
+  return GAME_NAMES[game] || game;
+}
+
+// 🏆 結果コードの日本語表記
+function logResultName(result: string): string {
   const names: Record<string, string> = {
-    dice: "🎲 サイコロ",
-    coin: "🪙 コイントス",
-    rps: "✊ じゃんけん",
-    highlow: "🎯 HIGH & LOW",
-    slots: "🎰 スロット",
-    system: "⚙️ システム",
+    win: "勝利",
+    lose: "敗北",
+    draw: "引き分け",
   };
-  return names[game] || game;
+  return names[result] || result;
 }
 
 function formatDate(date: Date): string {
@@ -166,7 +180,7 @@ export async function handleGameLogs(
     return (
       `**#${log.id}** ${formatDate(date)}\n` +
       `👤 ${log.username} \`${log.user_id}\`\n` +
-      `🎮 ${logGameName(log.game)} — ${log.result}\n` +
+      `🎮 ${logGameName(log.game)} — ${logResultName(log.result)}\n` +
       `💰 ${log.points_before}pt → **${log.points_after}pt** ` +
       `(${sign}${log.points_change}pt)`
     );
@@ -186,18 +200,7 @@ export const gameStatsCommand = new SlashCommandBuilder()
   .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild);
 
 function statsGameName(game: string): string {
-  const names: Record<string, string> = {
-    blackjack: "🃏 ブラックジャック",
-    roulette: "🎯 ルーレット",
-    quiz: "❓ クイズ",
-    numberguess: "🔢 数字当て",
-    dice: "🎲 サイコロ",
-    coin: "🪙 コイントス",
-    rps: "✊ じゃんけん",
-    highlow: "🎯 HIGH & LOW",
-    slots: "🎰 スロット",
-  };
-  return names[game] || game;
+  return GAME_NAMES[game] || game;
 }
 
 export async function handleGameStats(

@@ -198,6 +198,11 @@ platform → config).
 
 - pm2: `deploy/ecosystem.config.cjs`
 - systemd: `deploy/suzushiro.service` (edit paths for your environment)
+- Docker: a `Dockerfile` (node:24-slim, multi-stage, non-root; includes
+  python3 + Pillow, `scripts/frame_image.py`, and `assets/` for `/frame`)
+  and [compose.example.yaml](compose.example.yaml) are provided. Secrets are
+  passed via `env_file` (never baked into the image), `data/` is
+  bind-mounted to keep the SQLite database, and no ports are published
 
 ## Related documents
 

@@ -13,5 +13,6 @@ deploy
 # 🎨 /frame 用スクリプトだけはイメージへ入れる
 scripts/*
 !scripts/frame_image.py
+!scripts/clean-dist.mjs
 .github
 coverage

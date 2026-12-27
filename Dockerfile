@@ -11,6 +11,7 @@ RUN npm ci --no-audit --no-fund
 COPY tsconfig.json ./
 COPY src ./src
 COPY tests ./tests
+COPY scripts/clean-dist.mjs ./scripts/clean-dist.mjs
 RUN npm run build
 
 # 📚 本番依存ステージ（dev 依存を含めない。ネイティブビルド用ツールを用意する）

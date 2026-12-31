@@ -201,11 +201,11 @@ platform → config).
 
 ## Related documents
 
-- Design: [DESIGN.md](DESIGN.md)
+- Design: [DESIGN.en.md](DESIGN.en.md)
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
-- Parity notes: [docs/parity.md](docs/parity.md)
-- Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
-- Security: [SECURITY.md](SECURITY.md)
+- Parity notes: [docs/parity.md](docs/parity.en.md)
+- Contributing: [CONTRIBUTING.en.md](CONTRIBUTING.en.md)
+- Security: [SECURITY.en.md](SECURITY.en.md)
 
 ## License
 

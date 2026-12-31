@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- ドキュメントを日本語正本へ統一した: `CONTRIBUTING.md`・`SECURITY.md`・`DESIGN.md`・`docs/parity.md` は日本語版を正本ファイル名、英語版を `.en.md` とし、言語切替・参照リンクを更新した（旧 `.ja.md` は廃止）。英語のみだった `DESIGN.md`・`docs/parity.md` は日本語訳を新規作成した
+
 - READMEを日本語正本へ統一した: 日本語版を `README.md`、英語版を `README.en.md` とし、言語切替リンクを更新した（旧 `README.ja.md` は廃止）
 
 - `/frame` の銘板が長い場合（title 60字＋author 40字など）に額縁からはみ出して左右が切れる不具合を修正: 文字を縮小し、それでも収まらなければ末尾を「…」で省略して額縁幅の92%以内に収める。合成スクリプトのテスト（Python / Pillow、4件）を追加し、CIに frame-image ジョブを追加。バージョンを 2.1.2 へ

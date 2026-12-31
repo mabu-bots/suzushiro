@@ -1,56 +1,27 @@
-# DESIGN — suzushiro redesign
+# DESIGN — suzushiro再設計
 
-## Summary
+[English](DESIGN.en.md) | [日本語](DESIGN.md)
 
-TypeScript rewrite of the JavaScript production bot, preserving
-commands, games, point payouts, Japanese strings, environment variable
-names, and the SQLite data format. The previous server-specific
-display name and the privileged Message Content intent became explicit
-configuration (`SUZUSHIRO_DISPLAY_NAME`,
-`ENABLE_MESSAGE_CONTENT_INTENT`) so the repository is publishable and
-safe by default.
+## 概要
 
-## Layers
+JavaScript製の本番BotをTypeScriptで書き直し、コマンド、ゲーム、ポイント配当、日本語文字列、環境変数名、SQLiteのデータ形式を保持します。従来のサーバー固有の表示名と特権Message Content intentは明示的な設定（`SUZUSHIRO_DISPLAY_NAME`、`ENABLE_MESSAGE_CONTENT_INTENT`）になり、リポジトリは公開可能で、既定で安全になりました。
 
-- `src/config/` — env parsing/validation, legacy fallbacks
-  (`MABUSABA_DATA_DIR`), typo warnings for watched prefixes.
-- `src/platform/` — logger (`LOG_LEVEL`), exec log, DB migration and
-  backup, `GameStore`. No discord.js.
-- `src/domain/` — pure logic: 9 games (injectable RNG), content
-  catalogs, point table, channel policy, presence text, game service.
-  No discord.js types.
-- `src/discord/` — the only layer importing discord.js: client wiring,
-  command handlers, game menu/collector, extended-game sessions,
-  presence cycle driver.
-- `src/index.ts` — composition root only.
+## レイヤー
 
-`scripts/check-boundaries.mjs` enforces the dependency direction and
-the discord.js confinement; `scripts/check-public.mjs` scans for
-secrets, snowflake-like IDs, private IPs, infrastructure names, and
-the previous server name outside the parity fixture (including
-`--history` mode in CI).
+- `src/config/` — 環境変数の解析・検証、旧来のフォールバック（`MABUSABA_DATA_DIR`）、監視対象プレフィックスへのタイプミス警告。
+- `src/platform/` — ロガー（`LOG_LEVEL`）、実行ログ、DBマイグレーションとバックアップ、`GameStore`。discord.jsは使いません。
+- `src/domain/` — 純粋なロジック: 9種のゲーム（注入可能なRNG）、コンテンツカタログ、ポイント表、チャンネルポリシー、プレゼンス文、ゲームサービス。discord.jsの型は使いません。
+- `src/discord/` — discord.jsをインポートする唯一のレイヤー: クライアント配線、コマンドハンドラー、ゲームメニュー・コレクター、拡張ゲームセッション、プレゼンスサイクルドライバー。
+- `src/index.ts` — コンポジションルートのみ。
 
-## Decisions
+`scripts/check-boundaries.mjs` が依存方向とdiscord.jsの封じ込めを強制し、`scripts/check-public.mjs` が、パリティフィクスチャの外にある秘密、snowflake風ID、プライベートIP、インフラ名、従来のサーバー名をスキャンします（CIの `--history` モードを含む）。
 
-1. **Existing DB opens unconverted.** Schema, table/column names,
-   schema version 3, WAL mode, backup layout and migration order are
-   identical. Only the default directory moved (`src/data` -> `./data`)
-   with an env override for in-place use.
-2. **Privileged intent opt-in.** Prefix commands need Message Content;
-   it is requested only with `ENABLE_MESSAGE_CONTENT_INTENT=true`.
-   Slash commands work without it.
-3. **Display name configurable.** Titles/descriptions that embedded
-   the server name now use `SUZUSHIRO_DISPLAY_NAME`; setting it to the
-   old name reproduces the old strings exactly (the parity test proves
-   this against the extracted fixture).
-4. **Deterministic domain tests.** Games take an injectable RNG, so
-   the previously untested game logic is covered exactly; the old
-   integration verification script's assertions were ported to
-   `node:test` suites.
-5. **No dotenv.** Node's `--env-file-if-exists=.env` covers `npm
-   start` and the pm2 template; systemd uses `EnvironmentFile=`.
-6. **Fail-fast config.** Invalid booleans/retention/log level abort
-   startup with an actionable message; unknown watched keys warn.
-7. **Graceful shutdown** on SIGINT/SIGTERM (presence timer stop,
-   client destroy, DB close), plus the existing unhandled-rejection
-   guard.
+## 判断
+
+1. **既存DBは変換なしで開く。** スキーマ、テーブル・カラム名、スキーマバージョン3、WALモード、バックアップ配置、マイグレーション順序は同一です。既定ディレクトリだけが移り（`src/data` -> `./data`）、その場での利用には環境変数で上書きできます。
+2. **特権intentはオプトイン。** プレフィックスコマンドにはMessage Contentが必要で、`ENABLE_MESSAGE_CONTENT_INTENT=true` の場合にだけ要求します。スラッシュコマンドはそれなしで動きます。
+3. **表示名は設定可能。** サーバー名を埋め込んでいたタイトル・説明は `SUZUSHIRO_DISPLAY_NAME` を使うようになりました。旧名を設定すれば旧文字列を正確に再現します（抽出したフィクスチャに対するパリティテストで証明）。
+4. **決定的なドメインテスト。** ゲームは注入可能なRNGを受け取るため、従来テストされていなかったゲームロジックを正確にカバーできます。旧統合検証スクリプトのアサーションは `node:test` スイートへ移植しました。
+5. **dotenvなし。** Nodeの `--env-file-if-exists=.env` が `npm start` とpm2テンプレートをカバーし、systemdでは `EnvironmentFile=` を使います。
+6. **フェイルファストな設定。** 不正な真偽値・保持期間・ログレベルは、対処可能なメッセージとともに起動を中止し、未知の監視対象キーは警告します。
+7. **グレースフルシャットダウン**（SIGINT/SIGTERM時。プレゼンスタイマー停止、クライアント破棄、DBクローズ）と、既存の未処理rejectionガード。

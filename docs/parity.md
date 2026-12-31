@@ -1,98 +1,58 @@
-# Parity checklist — suzushiro
+# パリティチェックリスト — suzushiro
 
-Baseline: the production copy (JavaScript implementation, v1.0.0).
-Command definitions and the point table were extracted mechanically
-from that copy into `tests/fixtures/commands.json` and are compared
-exactly by `tests/parity.test.ts`.
+[English](parity.en.md) | [日本語](parity.md)
 
-## Slash commands (9)
+基準: 本番コピー（JavaScript実装、v1.0.0）。コマンド定義とポイント表はそのコピーから機械的に抽出して `tests/fixtures/commands.json` へ入れ、`tests/parity.test.ts` で正確に比較します。
 
-| Command | Options / permissions | Verified by |
+## スラッシュコマンド（9件）
+
+| コマンド | オプション・権限 | 検証方法 |
 | --- | --- | --- |
-| `/omikuji` | none | fixture exact match |
-| `/random` | none | fixture exact match |
-| `/today` | none | fixture exact match |
-| `/game` | DM disabled | fixture exact match (display name recovered from fixture) |
-| `/profile` | optional `user` | fixture exact match |
-| `/ranking` | none | fixture exact match |
-| `/game-points` | Manage Guild default; required `user`, `amount` (-1,000,000..1,000,000), `reason` (<=200) | fixture exact match + runtime permission re-check preserved |
-| `/game-logs` | Manage Guild default; optional `user`, `game` (10 choices) | fixture exact match |
-| `/game-stats` | Manage Guild default | fixture exact match |
+| `/omikuji` | なし | フィクスチャ完全一致 |
+| `/random` | なし | フィクスチャ完全一致 |
+| `/today` | なし | フィクスチャ完全一致 |
+| `/game` | DM無効 | フィクスチャ完全一致（表示名はフィクスチャから復元） |
+| `/profile` | 任意の `user` | フィクスチャ完全一致 |
+| `/ranking` | なし | フィクスチャ完全一致 |
+| `/game-points` | Manage Guild既定。必須の `user`、`amount`（-1,000,000..1,000,000）、`reason`（<=200） | フィクスチャ完全一致＋実行時権限再確認を保持 |
+| `/game-logs` | Manage Guild既定。任意の `user`、`game`（10選択肢） | フィクスチャ完全一致 |
+| `/game-stats` | Manage Guild既定 | フィクスチャ完全一致 |
 
-Registration is still a global overwrite (PUT) on ready, with the same
-log lines.
+登録はready時のグローバル上書き（PUT）のままで、ログ行も同じです。
 
-## Text commands (3 commands, 6 exact-match aliases)
+## テキストコマンド（3コマンド、完全一致エイリアス6件）
 
-`!omikuji` / `おみくじ`, `random` / `ランダム`, `today` / `今日` —
-alias map compared in `tests/parity.test.ts`. Change: they now require
-the explicit opt-in `ENABLE_MESSAGE_CONTENT_INTENT=true` (privileged
-intent safe default). With it set, behavior (including silent ignore
-outside allowed channels and `[exec] route=prefix` logging) is the
-same as before.
+`!omikuji` / `おみくじ`、`random` / `ランダム`、`today` / `今日` — エイリアスマップは `tests/parity.test.ts` で比較します。変更点: 明示的なオプトイン `ENABLE_MESSAGE_CONTENT_INTENT=true` が必要になりました（特権intentの安全な既定値）。設定した場合の挙動（許可チャンネル外での暗黙の無視と `[exec] route=prefix` ログを含む）は従来と同じです。
 
-## Games (9) and points
+## ゲーム（9件）とポイント
 
-Dice, coin, rock-paper-scissors, HIGH & LOW, slots (+jackpot),
-Blackjack, Roulette, Quiz, number guess. Point table compared exactly
-against the fixture; every game's outcome logic is covered by
-deterministic-RNG tests in `tests/games.test.ts` (full RPS matrix,
-roulette color for all 37 numbers, blackjack ace handling and dealer
-rule, slots jackpot/pair/lose, quiz/number-guess ranges). Menu and
-extended-game button IDs, labels, embeds, 120-second collector/session
-timeouts, owner-only button checks, and Japanese strings are carried
-over unchanged, except the server display name in titles, which is now
-`SUZUSHIRO_DISPLAY_NAME` (default `suzushiro`).
+サイコロ、コイン、じゃんけん、HIGH & LOW、スロット（＋ジャックポット）、ブラックジャック、ルーレット、クイズ、数字当て。ポイント表はフィクスチャと正確に比較し、すべてのゲームの結果ロジックは `tests/games.test.ts` の決定的RNGテストでカバーしています（じゃんけんの全マトリクス、37数字すべてのルーレットの色、ブラックジャックのエース処理とディーラールール、スロットのジャックポット・ペア・負け、クイズ・数字当ての範囲）。メニューと拡張ゲームのボタンID、ラベル、埋め込み、120秒のコレクター・セッションタイムアウト、所有者のみのボタンチェック、日本語文字列は不変で引き継ぎました。ただしタイトル内のサーバー表示名は `SUZUSHIRO_DISPLAY_NAME`（既定 `suzushiro`）になりました。
 
-## Content
+## コンテンツ
 
-Omikuji (7 fortunes x 6 fields), random messages (10 + 5 rare, 5%),
-today contents (10 + 3 rare, 5%) are copied verbatim; counts, result
-names and the 5% boundary are tested in `tests/points-content.test.ts`.
+おみくじ（7運勢 x 6項目）、ランダムメッセージ（10＋レア5、5%）、今日のコンテンツ（10＋レア3、5%）は逐語的にコピーしました。件数、結果名、5%の境界は `tests/points-content.test.ts` でテストしています。
 
-## Data format
+## データ形式
 
-`games.db` schema is unchanged (`users`, `game_logs`, `schema_meta`
-version 3, WAL, same indexes and SQL). An existing database opens
-unconverted; startup migration (backup -> integrity -> additive
-columns -> row-count check -> prune -> integrity) is preserved and
-tested, including a legacy subset-schema database with rows. One
-robustness fix: adding a missing timestamp column now uses
-`DEFAULT 0` in the `ALTER TABLE` because SQLite rejects non-constant
-defaults there (fresh tables keep `DEFAULT (unixepoch())`); previously
-such a migration would have failed outright. Log queries gained an
-`id DESC` tiebreaker after `created_at DESC` so same-second entries
-have a deterministic newest-first order.
+`games.db` のスキーマは不変です（`users`、`game_logs`、`schema_meta` バージョン3、WAL、同じインデックスとSQL）。既存データベースは変換なしで開きます。起動時マイグレーション（バックアップ -> 整合性 -> 追加カラム -> 行数チェック -> 剪定 -> 整合性）は、行のある旧サブセットスキーマのデータベースを含め、保持されテストされています。堅牢性の修正が1件あります。欠けたタイムスタンプカラムの追加は、SQLiteがそこで非定数の既定値を拒否するため、`ALTER TABLE` で `DEFAULT 0` を使うようになりました（新規テーブルは `DEFAULT (unixepoch())` を保持）。従来はそのようなマイグレーションは完全に失敗していました。ログクエリは、同じ秒のエントリが決定的な新しい順になるよう、`created_at DESC` の後に `id DESC` のタイブレーカーを得ました。
 
-Default data directory changed from `src/data` to `./data`; set
-`SUZUSHIRO_DATA_DIR` (or the legacy `MABUSABA_DATA_DIR`) to the old
-directory to keep using it in place. See README migration section.
+既定のデータディレクトリは `src/data` から `./data` へ変わりました。その場で使い続けるには、旧ディレクトリへ `SUZUSHIRO_DATA_DIR`（または旧 `MABUSABA_DATA_DIR`）を設定してください。READMEの移行節を参照してください。
 
-## Automatic behavior
+## 自動動作
 
-- Presence cycle: same texts, minute parity, 200 ms lead send
-  (`tests/policy-presence-execlog.test.ts`). The cycle state is now
-  per-process-start instead of module-global; it is started once on
-  ready, as before.
-- Channel policy: same env names, parsing, thread-parent rule and
-  restriction message (ported tests).
-- Exec log: same `[exec]` line format (ported tests).
-- Channel-restricted slash commands still log `result=ok`.
+- プレゼンスサイクル: 同じ文、分のパリティ、200 msの先行送信（`tests/policy-presence-execlog.test.ts`）。サイクル状態はモジュールグローバルではなくプロセス起動ごとになりました。従来どおりready時に一度だけ開始します。
+- チャンネルポリシー: 同じ環境変数名、解析、スレッド親ルール、制限メッセージ（移植テスト）。
+- 実行ログ: 同じ `[exec]` 行形式（移植テスト）。
+- チャンネル制限されたスラッシュコマンドは、依然として `result=ok` をログします。
 
-## Intentional differences
+## 意図的な差分
 
-1. JavaScript/CommonJS -> TypeScript/ESM, layered structure
-   (config/platform/domain/discord), giant `game.js` split into
-   menu/extended/command modules.
-2. Privileged Message Content intent is opt-in (above).
-3. Server display name is configurable; default is generic.
-4. `LOG_LEVEL` is now actually honored; unknown watched env keys warn;
-   invalid boolean/retention values fail fast instead of being
-   silently coerced.
-5. Graceful SIGINT/SIGTERM shutdown (client destroy + DB close) added.
-6. dotenv dependency dropped in favor of `--env-file-if-exists=.env`.
-7. The previously defined-but-unused `startExtendedGame` entry point
-   was removed (dead code; the button path is unchanged).
-8. `.bak-*` files from the production copy are not carried over.
-9. `ephemeral: true` replies migrated to `MessageFlags.Ephemeral`
-   (same user-visible behavior).
+1. JavaScript/CommonJS -> TypeScript/ESM、レイヤー構造（config/platform/domain/discord）、巨大な `game.js` をメニュー・拡張・コマンドモジュールへ分割。
+2. 特権Message Content intentはオプトインです（上記）。
+3. サーバー表示名は設定可能で、既定は一般的です。
+4. `LOG_LEVEL` が実際に尊重されるようになりました。未知の監視対象環境変数キーは警告し、不正な真偽値・保持期間の値は、暗黙に変換されるのではなくフェイルファストします。
+5. グレースフルなSIGINT/SIGTERMシャットダウン（クライアント破棄＋DBクローズ）を追加しました。
+6. dotenv依存を削除し、`--env-file-if-exists=.env` を採用しました。
+7. 従来定義されていたが未使用だった `startExtendedGame` エントリーポイントを削除しました（デッドコード。ボタンの経路は不変）。
+8. 本番コピーの `.bak-*` ファイルは引き継ぎません。
+9. `ephemeral: true` 返信を `MessageFlags.Ephemeral` へ移行しました（ユーザーに見える挙動は同一）。
